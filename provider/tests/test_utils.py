@@ -33,3 +33,13 @@ class UtilsTestCase(TestCase):
             #   datetime.time(10, 6, 28, 705000)
             self.assertEqual(int(t1.microsecond/1000),
                              int(t2.microsecond/1000))
+
+    def test_none_instance(self):
+        class SimpleModel(models.Model):
+            n = models.IntegerField(default=0)
+
+        data = utils.serialize_instance(None)
+        self.assertEqual(data, {})
+
+        instance = utils.deserialize_instance(SimpleModel, data)
+        self.assertEqual(instance.n, 0)
