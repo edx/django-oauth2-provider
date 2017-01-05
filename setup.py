@@ -22,6 +22,7 @@ setup(
         'Framework :: Django',
     ],
     install_requires=[
+        'Django>=1.8',
         'shortuuid>=0.4.3,<1.0.0'
     ],
     include_package_data=True,

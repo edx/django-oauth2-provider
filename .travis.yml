@@ -1,12 +1,24 @@
 sudo: false
-language: python
-python:
-  - "2.7"
 
-addons:
-  apt:
-    packages:
-      - lcov
+language: python
+
+python:
+  - 2.7
+  - 3.5
+  - 3.6
+
+env:
+  - TOXENV=django18
+  - TOXENV=django19
+  - TOXENV=django110
+
+matrix:
+ include:
+  - python: 3.6
+    env: TOXENV=quality,docs
+
+cache:
+  - pip
 
 install:
   - pip install -U pip wheel codecov
@@ -26,3 +38,5 @@ deploy:
   distributions: sdist bdist_wheel
   on:
     tags: true
+    python: 3.6
+    condition: '$TOXENV = django110'
