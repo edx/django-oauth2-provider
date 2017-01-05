@@ -1,13 +1,14 @@
-.DEFAULT_GOAL := test
-
-.PHONY: html_coverage, quality, requirements
-
-html_coverage:
-	coverage html && open htmlcov/index.html
+clean:
+	find . -name '*.pyc' -delete
+	coverage erase
+	rm -rf build
 
 requirements:
-	pip install -r requirements.txt
+	pip install -e .    # Install this package and, more importantly for autodoc, its dependencies
+	pip install -r test_requirements.txt
+	pip install -r docs/requirements.txt
 
 test:
-	coverage run --branch --source=provider manage.py test provider provider.oauth2
-	coverage report
+	tox
+
+.PHONY: clean, quality, requirements
