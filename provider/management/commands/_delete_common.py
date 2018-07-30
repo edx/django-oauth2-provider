@@ -2,7 +2,7 @@
 Base Command class to delete expired rows from the various oauth2 tables.
 """
 
-from datetime import datetime
+from django.utils import timezone
 import logging
 import time
 from django.core.management.base import BaseCommand, CommandError
@@ -59,7 +59,7 @@ class DeleteCommand(BaseCommand):
         if not self.model:
             raise CommandError('No model specified!')
 
-        delete_date = datetime.now()
+        delete_date = timezone.now()
 
         total_expired_tokens = self.model.objects.filter(expires__lte=delete_date).count()
 
@@ -67,7 +67,7 @@ class DeleteCommand(BaseCommand):
             log.info("SKIP - No expired %s tokens older than %s", self.model, delete_date)
             return
 
-        ids = self.model.objects.all().aggregate(Min('id'), Max('id'))
+        ids = self.model.objects.filter(expires__lte=delete_date).aggregate(Min('id'), Max('id'))
         min_id = ids['id__min']
         max_id = ids['id__max']
 
@@ -78,9 +78,12 @@ class DeleteCommand(BaseCommand):
             )
 
         while True:
-            log.info("Deleting up to %s expired tokens with id <= %s", chunk_size, min_id+chunk_size)
+            log.info("Deleting up to %s expired tokens with id >= %s and id <= %s", chunk_size, min_id, min_id+chunk_size)
             with transaction.atomic():
-                self.model.objects.filter(id__lte=min_id+chunk_size, expires__lte=delete_date).delete()
+                self.model.objects.filter(id__lte=min_id+chunk_size,
+                                          id__gte=min_id,
+                                          expires__lte=delete_date
+                                         ).delete()
 
             min_id += chunk_size
             if min_id > max_id:
