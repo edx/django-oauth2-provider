@@ -580,10 +580,9 @@ class AccessToken(OAuthView, Mixin, AccessTokenMixin):
         Returns a successful response after creating the access token
         as defined in :rfc:`5.1`.
         """
-        import simplejson as simple_json
         response_data = self.access_token_response_data(access_token, nonce=nonce)
         return HttpResponse(
-            simple_json.dumps(response_data), content_type='application/json'
+            json.dumps(response_data, encoding='ISO-8859-1'), content_type='application/json'
         )
 
     def authorization_code(self, request, data, client):
