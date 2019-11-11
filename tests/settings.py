@@ -62,7 +62,7 @@ INSTALLED_APPS = [
 ]
 
 # When we drop support for Django 1.8 we can remove MIDDLEWARE_CLASSES
-MIDDLEWARE_CLASSES = MIDDLEWARE = [
+MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",

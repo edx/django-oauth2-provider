@@ -1,0 +1,6 @@
+# Core requirements for using this application
+
+-c constraints.txt
+
+Django>=1.11
+shortuuid>=0.4.3,<1.0.0
