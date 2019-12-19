@@ -87,6 +87,11 @@ class DeleteCommand(BaseCommand):
 
             min_id += chunk_size
             if min_id > max_id:
+                with transaction.atomic():
+                    self.model.objects.filter(id__lte=max_id,
+                                              id__gte=min_id-chunk_size,
+                                              expires__lte=delete_date
+                                              ).delete()
                 break
 
             log.info("Sleeping %s seconds...", sleep_between)
